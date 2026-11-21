@@ -28,13 +28,19 @@ Priemer a smerodajná odchýlka na normalizáciu sa počítajú iba z trénovace
 | `results/` | vygenerované grafy a metriky |
 
 ## Spustenie
+Odporúčaný postup s Pythonom 3.12:
+
 ```bash
-pip install torch torchvision scikit-learn matplotlib
+py -3.12 -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
 python mlp.py
 python cnn.py
 python compare.py
 ```
-Výsledky sa uložia do priečinka `results/` (`results/MLP/`, `results/CNN/`, `results/comparison.md`).
+
+Pri prvom spustení sa MNIST stiahne do priečinka `data/`. Výsledky sa uložia do priečinka
+`results/` (`results/MLP/`, `results/CNN/`, `results/comparison.md`).
 
 ## Architektúry
 - **MLP:** Flatten (784) → Linear 256 → ReLU → Linear 128 → ReLU → Linear 10
@@ -48,8 +54,22 @@ Doplniť po spustení z `results/comparison.md`.
 
 | Model | Parametre | Čas učenia [s] | Test accuracy | Test macro F1 |
 |---|---|---|---|---|
-| MLP | | | | |
-| CNN | | | | |
+| MLP | 235 146 | 146,38 | 0,9793 | 0,9793 |
+| CNN | 421 642 | 380,44 | 0,9916 | 0,9915 |
+
+Najlepší stav sa podľa validačnej straty vybral pre MLP po 7. epoche a pre CNN po 6. epoche.
+Počet chybných obrázkov testovacej množiny bol 207 pre MLP a 84 pre CNN.
+
+CNN zachováva priestorové usporiadanie 28 × 28. Prvá konvolúcia vytvorí 32 máp
+28 × 28, pooling ich zmenší na 14 × 14, druhá konvolúcia ich spracuje na 64 máp
+14 × 14 a pooling ich zmenší na 7 × 7. Desať výstupných logitov vznikne lineárnou
+vrstvou `64 × 7 × 7 → 128 → 10`.
+
+CNN dosiahla vyššiu presnosť aj macro F1 a znížila počet chýb oproti MLP. Priestorová
+lokalita pomohla, pretože konvolúcie spájajú susedné pixely do invariantnejších detektorov
+čiark a oblúkov. Najčastejšie zámieny MLP boli 4→9, 3→8 a 9→4; CNN najčastejšie
+zamieňala 7→2 a 9→4. Tieto dvojice sú si vizuálne podobné pri rôznych náklonoch či
+nedokončených čiarach. Generované matice zámen, krivky a chybné obrázky sú v `results/`.
 
 ## Zdroje
 - LeCun, Cortes, Burges: The MNIST database of handwritten digits
